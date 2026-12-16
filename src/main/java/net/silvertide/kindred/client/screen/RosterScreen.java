@@ -24,9 +24,7 @@ import static net.silvertide.kindred.client.screen.ScreenDrawUtil.dimensionName;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.drawBorder;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.drawButton;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.drawCenteredText;
-import static net.silvertide.kindred.client.screen.ScreenDrawUtil.drawRadialSweep;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.drawStar;
-import static net.silvertide.kindred.client.screen.ScreenDrawUtil.drawVanillaPanel;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.entityTypeName;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.formatDurationCoarse;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.inBox;
@@ -73,13 +71,6 @@ public final class RosterScreen extends Screen {
     private static final int C_STAR_ACTIVE = 0xFFE7B43B;
     private static final int C_RENAME_EDIT_TEXT = 0xFFE7B43B;
     private static final int C_STAR_INACTIVE = 0xFF4A5260;
-    private static final int C_VANILLA_STAR_INACTIVE = 0xFF8B8B8B;
-    private static final int C_VANILLA_SEPARATOR = 0xFF8B8B8B;
-    private static final int C_VANILLA_ROW_BG = 0xFF373737;
-    private static final int C_VANILLA_ROW_HOVER = 0xFF4F4F4F;
-    private static final int C_VANILLA_ROW_SELECTED = 0xFF6B6B6B;
-    private static final int C_PIE_FILL = 0xFFB0C4D8;
-    private static final int C_PIE_RADIUS = 5;
 
     private static final int STAR_COL_W = 16;
 
@@ -157,10 +148,12 @@ public final class RosterScreen extends Screen {
         super.render(g, mouseX, mouseY, partialTick);
 
         if (vanillaStyle()) {
-            drawVanillaPanel(g, leftPos, topPos, PANEL_WIDTH, panelHeight);
+            RosterSprites.draw(g, RosterSprites.PANEL, leftPos, topPos, PANEL_WIDTH, panelHeight);
+            RosterSprites.draw(g, RosterSprites.SEPARATOR, separatorX, rowsTop, 1, rowsBottom - rowsTop);
         } else {
             g.fill(leftPos, topPos, leftPos + PANEL_WIDTH, topPos + panelHeight, C_BG);
             drawBorder(g, leftPos, topPos, PANEL_WIDTH, panelHeight, C_BORDER);
+            g.fill(separatorX, rowsTop, separatorX + 1, rowsBottom, C_SEPARATOR);
         }
 
         drawCenteredText(g, font, getTitle(), leftPos + PANEL_WIDTH / 2, topPos + 8, panelTextColor());
@@ -176,8 +169,6 @@ public final class RosterScreen extends Screen {
             int tw = font.width(text);
             g.drawString(font, text, leftPos + PANEL_WIDTH - 6 - tw, topPos + 8, panelMutedTextColor(), false);
         }
-
-        g.fill(separatorX, rowsTop, separatorX + 1, rowsBottom, vanillaStyle() ? C_VANILLA_SEPARATOR : C_SEPARATOR);
 
         previewPane.refreshSelection();
 
@@ -257,16 +248,18 @@ public final class RosterScreen extends Screen {
         int rowH = ROW_HEIGHT - 2;
         boolean rowHover = mx >= x && mx < x + w && my >= y && my < y + rowH;
         boolean selected = previewPane.isSelected(bond.bondId());
-        int rowBg = vanillaStyle()
-                ? (selected ? C_VANILLA_ROW_SELECTED : (rowHover ? C_VANILLA_ROW_HOVER : C_VANILLA_ROW_BG))
-                : (selected ? C_ROW_SELECTED : (rowHover ? C_ROW_HOVER : C_ROW_BG));
-        g.fill(x, y, x + w, y + rowH, rowBg);
-
         int starCx = x + STAR_COL_W / 2;
         int starCy = y + rowH / 2;
-        int inactiveStarColor = vanillaStyle() ? C_VANILLA_STAR_INACTIVE : C_STAR_INACTIVE;
-        int starColor = bond.isActive() ? C_STAR_ACTIVE : inactiveStarColor;
-        drawStar(g, starCx, starCy, starColor);
+        if (vanillaStyle()) {
+            RosterSprites.draw(g, selected ? RosterSprites.ROW_SELECTED
+                    : (rowHover ? RosterSprites.ROW_HIGHLIGHTED : RosterSprites.ROW), x, y, w, rowH);
+            RosterSprites.draw(g, bond.isActive() ? RosterSprites.STAR_ACTIVE : RosterSprites.STAR_INACTIVE,
+                    starCx - RosterSprites.STAR_SIZE / 2, starCy - RosterSprites.STAR_SIZE / 2,
+                    RosterSprites.STAR_SIZE, RosterSprites.STAR_SIZE);
+        } else {
+            g.fill(x, y, x + w, y + rowH, selected ? C_ROW_SELECTED : (rowHover ? C_ROW_HOVER : C_ROW_BG));
+            drawStar(g, starCx, starCy, bond.isActive() ? C_STAR_ACTIVE : C_STAR_INACTIVE);
+        }
 
         int textX = x + STAR_COL_W + 4;
         String name;
@@ -367,10 +360,8 @@ public final class RosterScreen extends Screen {
                     summonHoldProgress,
                     ButtonState.of(!summonDisabled, summonHover));
             if (sweepTotalMs > 0L && sweepRemainingMs > 0L) {
-                float progress = Math.min(1F, sweepRemainingMs / (float) sweepTotalMs);
-                int pieCx = summonX + summonW / 2;
-                int pieCy = btnY + btnH / 2;
-                drawRadialSweep(g, pieCx, pieCy, C_PIE_RADIUS, progress, C_PIE_FILL);
+                float remainingFraction = Math.min(1F, sweepRemainingMs / (float) sweepTotalMs);
+                RosterSprites.drawCooldownSweep(g, summonX + summonW / 2, btnY + btnH / 2, remainingFraction);
                 if (tooltipText != null && inBox(mx, my, summonX, btnY, summonW, btnH)) {
                     setTooltipForNextRenderPass(tooltipText);
                 }
@@ -383,7 +374,7 @@ public final class RosterScreen extends Screen {
                     Component.translatable("kindred.screen.break_confirm"),
                     confirmHover ? C_BTN_BREAK_CONFIRM : C_BTN_BREAK_HOVER,
                     breakHoldProgress,
-                    ButtonState.of(true, confirmHover).withAccent(C_BTN_BREAK_CONFIRM));
+                    ButtonState.of(true, confirmHover).withVanillaAccent(RosterSprites.BUTTON_ACCENT_BREAK));
         } else {
             if (dismissEnabled) {
                 boolean dismissDisabled = ClientRosterData.isRevivalPending(bond) || !bond.loaded();

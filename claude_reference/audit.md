@@ -88,3 +88,32 @@ Ported three fixes found by the 1-20-1 1.4.1 audit. `./gradlew build` passes. No
 - [x] 1. Auto-mount position skipped the spawn locator's lava check, so a horse's box could reach into lava beside the player. `hasSafeRoomForMountAndRider` now calls `BondSpawnLocator.hasLavaInOrNear` (made package-private).
 - [x] 2. `isPlayerGrounded` accepts ground up to 2 blocks below, so a summon finishing mid-jump spawned the pet in mid-air. Auto-mount now requires `player.onGround()`.
 - [x] 3. A refused `startRiding` (3-second boarding cooldown after a dismount, a mount's `canAddPassenger`, a cancelled mount event) left the pet inside the player. `mountPet` returns the result and `mountPetOrPlaceNearby` moves the pet to a `BondSpawnLocator` spot on failure.
+
+## Roster sprites (vanilla UI drawn from PNGs)
+
+Vanilla-style roster screen shapes moved from `GuiGraphics.fill` to Kindred sprites under `textures/gui/sprites/roster/`. Buttons stay on `minecraft:widget/button*`; text and the 3D entity preview stay as they are. `./gradlew build` passes. Sources: self-audit (S) and an independent reviewer (R).
+
+### Self-audit (S)
+- [x] S1 (medium). The first panel sprite was 16x16 nine-slice, so its centre tiled into roughly 880 draw calls per frame on a 400x248 panel. Fix: `panel.png` is now 400x248 with a 3px border, one draw at full height.
+- [x] S2. Row backgrounds, separator, stars, auto-mount checkbox, button hold-progress overlay and button accent were still fills in vanilla style. Fix: each has a sprite, drawn through `RosterSprites.draw`.
+- [x] S3. Cooldown pie was up to 81 one-pixel fills. Fix: `cooldown_sweep.png`, an 8x8 sheet of 64 frames, used by both styles; `drawRadialSweep` deleted.
+- [x] S4. Dead code removed: `drawVanillaPanel`, the panel/row/separator/star/pie colour constants, `VANILLA_HOLD_OVERLAY_COLOR`.
+
+### Reviewer findings (R)
+- [x] R1 (low). Button accent was a white sprite tinted by a colour from Java, so editing the PNG could not change the tint. Fix: `button_accent_active.png` and `button_accent_break.png` carry their own colour and alpha; `drawTinted` and `VANILLA_ACCENT_ALPHA` deleted; `ButtonState` holds the accent sprite.
+- [x] R2 (low). Checkbox reused `WidgetSprites` with "enabled" meaning "checked". Fix: explicit `checkboxSprite(checked, hovered)`.
+- [ ] R3 (info). The HUD hold bar (`HoldActionOverlay`) is still three fills. It has no vanilla/classic split and is not part of the roster screen. Decide whether it should get sprites.
+- [ ] R4 (info). `CLAUDE.md` describes the Forge 1.20.1 branch but this tree is `main` (NeoForge 1.21.1). `blitSprite` and the `gui/sprites` atlas do not exist in 1.20.1, so this change needs a different approach there.
+
+Reviewer confirmed by pixel comparison that the panel, rows, separator, stars, checkbox and all 64 pie frames match the old fills exactly, and found no classic-style regressions or state leaks.
+
+### Final pass (S2, R2) before 1.4.3
+- [x] S5 (nit). `ResourceLocation` import in `PreviewPane` was out of order. Fixed.
+- [x] R5 (info). Classic cooldown pie is quantised to 64 frames, so it can differ from the old continuous sweep by up to 5 of 81 pixels, always showing slightly more. Accepted.
+- [ ] R6 (low). `button_hold_progress`, the accent sprites and the separator are stretched to the drawn size. Identical to the old fills while they are solid colours; a gradient or pattern painted into them would squash into the filled width rather than be revealed. Revisit only if those sprites get patterned art.
+- [x] Second reviewer found no bugs: ids, overloads, nine-slice at short heights, state mapping, frame index, null accent, render state and classic paths all checked.
+- [x] Version bumped to 1.4.3; CHANGELOG.md rewritten for 1.4.3.
+
+### Open
+- [ ] Visual check of the vanilla and classic roster screen in-game (not run; only build-verified).
+- [ ] Project Problems export into `claude_reference/problems` before the next deploy.

@@ -4,6 +4,7 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.silvertide.kindred.bond.Mountability;
@@ -27,6 +28,7 @@ import static net.silvertide.kindred.client.screen.ScreenDrawUtil.drawCenteredTe
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.inBox;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.panelMutedTextColor;
 import static net.silvertide.kindred.client.screen.ScreenDrawUtil.panelTextColor;
+import static net.silvertide.kindred.client.screen.ScreenDrawUtil.vanillaStyle;
 
 public final class PreviewPane {
     private static final int PREVIEW_W = 100;
@@ -271,7 +273,7 @@ public final class PreviewPane {
                 : (setActiveHover ? C_BTN_CLAIM_HOVER : C_BTN_CLAIM);
         drawButton(graphics, font, buttonsX, setActiveY, buttonsW, ACTION_BTN_H, label, color,
                 isAlreadyActive
-                        ? ButtonState.of(true, false).withAccent(C_STAR_ACTIVE)
+                        ? ButtonState.of(true, false).withVanillaAccent(RosterSprites.BUTTON_ACCENT_ACTIVE)
                         : ButtonState.of(true, setActiveHover));
     }
 
@@ -283,15 +285,26 @@ public final class PreviewPane {
                                          int mouseX, int mouseY) {
         int boxX = paneInnerX();
         int boxY = autoMountCheckboxY();
-        int edgeColor = isOverAutoMountCheckbox(mouseX, mouseY) ? C_CHECKBOX_ACCENT : panelMutedTextColor();
-        drawBorder(graphics, boxX, boxY, CHECKBOX_SIZE, CHECKBOX_SIZE, edgeColor);
-        if (selected.autoMount()) {
-            graphics.fill(boxX + CHECKBOX_CHECK_INSET, boxY + CHECKBOX_CHECK_INSET,
-                    boxX + CHECKBOX_SIZE - CHECKBOX_CHECK_INSET, boxY + CHECKBOX_SIZE - CHECKBOX_CHECK_INSET,
-                    C_CHECKBOX_ACCENT);
+        boolean hovered = isOverAutoMountCheckbox(mouseX, mouseY);
+        if (vanillaStyle()) {
+            RosterSprites.draw(graphics, checkboxSprite(selected.autoMount(), hovered),
+                    boxX, boxY, CHECKBOX_SIZE, CHECKBOX_SIZE);
+        } else {
+            drawBorder(graphics, boxX, boxY, CHECKBOX_SIZE, CHECKBOX_SIZE,
+                    hovered ? C_CHECKBOX_ACCENT : panelMutedTextColor());
+            if (selected.autoMount()) {
+                graphics.fill(boxX + CHECKBOX_CHECK_INSET, boxY + CHECKBOX_CHECK_INSET,
+                        boxX + CHECKBOX_SIZE - CHECKBOX_CHECK_INSET, boxY + CHECKBOX_SIZE - CHECKBOX_CHECK_INSET,
+                        C_CHECKBOX_ACCENT);
+            }
         }
         graphics.drawString(font, Component.translatable("kindred.screen.auto_mount"),
                 boxX + CHECKBOX_SIZE + CHECKBOX_LABEL_GAP, boxY + CHECKBOX_LABEL_TOP_OFFSET, panelTextColor(), false);
+    }
+
+    private static ResourceLocation checkboxSprite(boolean checked, boolean hovered) {
+        if (checked) return hovered ? RosterSprites.CHECKBOX_SELECTED_HIGHLIGHTED : RosterSprites.CHECKBOX_SELECTED;
+        return hovered ? RosterSprites.CHECKBOX_HIGHLIGHTED : RosterSprites.CHECKBOX;
     }
 
     private boolean isOverAutoMountCheckbox(int mouseX, int mouseY) {

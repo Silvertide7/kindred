@@ -115,3 +115,10 @@ A full-featured pet bonding and summoning mod.  Call your pets from anywhere, ev
     versionRange="[1.0.0,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="icys_better_horses"
+    type="optional"
+    versionRange="[2.5.1,)"
+    ordering="NONE"
+    side="BOTH"

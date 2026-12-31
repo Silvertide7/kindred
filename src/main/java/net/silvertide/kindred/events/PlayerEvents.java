@@ -1,5 +1,6 @@
 package net.silvertide.kindred.events;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -61,7 +62,8 @@ public final class PlayerEvents {
                 Optional<Bond> bond = updated.get(bondId);
                 if (bond.isPresent()) {
                     OfflineSnapshot s = snap.get();
-                    updated = updated.with(bond.get().withSnapshot(s.nbt(), s.dim(), s.pos()));
+                    updated = updated.with(bond.get().withSnapshot(
+                            s.entityType().orElse(bond.get().entityType()), s.nbt(), s.dim(), s.pos()));
                 }
             }
 
@@ -128,7 +130,8 @@ public final class PlayerEvents {
             Bonded bonded = entity.getData(ModAttachments.BONDED.get());
             if (server.getPlayerList().getPlayer(bonded.ownerUUID()) != null) return;
             KindredSavedData.get(level).putOfflineSnapshot(bondId,
-                    new OfflineSnapshot(entity.saveWithoutId(new CompoundTag()), level.dimension(), entity.position()));
+                    new OfflineSnapshot(Optional.of(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType())),
+                            entity.saveWithoutId(new CompoundTag()), level.dimension(), entity.position()));
         });
     }
 
@@ -151,11 +154,13 @@ public final class PlayerEvents {
             if (entity.isEmpty()) continue;
 
             Entity e = entity.get();
+            if (e instanceof LivingEntity living && living.isDeadOrDying()) continue;
             Optional<Bond> bond = updated.get(bondId);
             if (bond.isEmpty()) continue;
 
             CompoundTag nbt = e.saveWithoutId(new CompoundTag());
-            updated = updated.with(bond.get().withSnapshot(nbt, e.level().dimension(), e.position()));
+            updated = updated.with(bond.get().withSnapshot(
+                    BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()), nbt, e.level().dimension(), e.position()));
         }
 
         if (updated != roster) {

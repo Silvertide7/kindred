@@ -1,4 +1,12 @@
-## 1.4.3
+## 1.5.0
 ---
-- The vanilla-style roster screen is now drawn from textures instead of code, so resource packs can restyle its panel, rows, stars, checkbox, cooldown pie and button overlays (`assets/kindred/textures/gui/sprites/roster/`)
-- Buttons in the vanilla-style roster screen keep using Minecraft's own button textures and follow your resource pack
+- Added compatibility with Icy's Better Horses (2.5.1 or newer)
+- Summoning a Better Horses horse sets it to Follow, so it no longer stays put or walks back home
+- Kindred and the Better Horses whistle now agree on which copy of a horse is the real one
+- Fixed a hitched cart and its contents being duplicated when a bonded horse died and was revived
+- Fixed Better Horses gear, banners and chest contents being duplicated when `dropLootOnDeath` is on
+- A pet revived by another mod is no longer listed as dead
+- A bonded horse revived from the Better Horses menu keeps its gear when `dropLootOnDeath` is off
+- Fixed a pet's saved items being lost or duplicated if you logged out while it was dying
+- A bonded pet that another mod converts to a different entity type now keeps its new type when summoned
+- Holding the summon key no longer makes a Better Horses horse run off right after auto-mounting

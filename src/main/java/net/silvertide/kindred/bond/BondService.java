@@ -410,7 +410,7 @@ public final class BondService {
         if (currentBond.isPresent()) {
             CompoundTag freshNbt = teleported.saveWithoutId(new CompoundTag());
             Bond updated = currentBond.get()
-                    .withSnapshot(freshNbt, targetLevel.dimension(), spawnPos)
+                    .withSnapshot(BuiltInRegistries.ENTITY_TYPE.getKey(teleported.getType()), freshNbt, targetLevel.dimension(), spawnPos)
                     .withRevision(newRevision)
                     .withLastSummonedAt(System.currentTimeMillis())
                     .withDiedAt(Optional.empty())
@@ -470,8 +470,10 @@ public final class BondService {
         int newRevision = saved.incrementRevision(bond.bondId());
         entity.setData(ModAttachments.BONDED.get(), new Bonded(bond.bondId(), player.getUUID(), newRevision));
 
+        CompanionAdapters.beforeRespawn(entity);
         if (!targetLevel.addFreshEntity(entity)) {
             BondEntityIndex.get().untrack(bond.bondId(), entity);
+            player.setData(ModAttachments.BOND_ROSTER.get(), player.getData(ModAttachments.BOND_ROSTER.get()).with(bond));
             Kindred.LOGGER.warn("[kindred] SPAWN_FAILED: addFreshEntity rejected {} at {} in {} (bond {} for {})",
                     bond.entityType(), spawnPos, targetLevel.dimension().location(),
                     bond.bondId(), player.getGameProfile().getName());

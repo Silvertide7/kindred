@@ -130,6 +130,10 @@ dependencies {
 
     compileOnly "curse.maven:familiarslib-1316458:${familiarslib_version}"
 
+    compileOnly "curse.maven:icys-better-horses-1527172:${icys_better_horses_version}"
+    localRuntime "curse.maven:icys-better-horses-1527172:${icys_better_horses_version}"
+    localRuntime "curse.maven:icys-lib-1756391:${icys_lib_version}"
+
     compileOnly "curse.maven:jurassic-reborn-359537:${jurassic_reborn_version}"
     localRuntime "curse.maven:jurassic-reborn-359537:${jurassic_reborn_version}"
 

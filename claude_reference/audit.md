@@ -117,3 +117,43 @@ Reviewer confirmed by pixel comparison that the panel, rows, separator, stars, c
 ### Open
 - [ ] Visual check of the vanilla and classic roster screen in-game (not run; only build-verified).
 - [ ] Project Problems export into `claude_reference/problems` before the next deploy.
+
+# Icy's Better Horses compatibility 1.5.0 (main)
+
+Built against Better Horses 2.5.1 (file 10690166) and Icy's Lib 1.2.0 (file 10655103). `./gradlew build` passes. Sources: self-audit (S), scripted scenarios on a throwaway game-test server with both mods loaded (T), and an independent reviewer (R).
+
+## Fixed
+- [x] 1. (T) A horse that died hitched left its cart in the world and also kept it in the death snapshot. The cart is now parked before the snapshot is taken.
+- [x] 2. (T) `dropLootOnDeath` left `BH_Gear`, `BH_Banner` and `BH_Chest` in the snapshot. They are now stripped.
+- [x] 3. (T) Better Horses' own Kindred mixins target `materializeFresh` and `KindredData`, which do not exist on main, so its tracker was never told about summons. Kindred now calls `HorseTracker.adoptRevived` itself.
+- [x] 4. (T) A copy already replaced by the whistle could take over `BondEntityIndex` when it loaded. Copies that `HorseTracker.isStale` flags are now cancelled on join and never snapshotted on leave.
+- [x] 5. (T) A horse revived from the Better Horses menu stayed dead in the bond, which blocked snapshot updates. A living pet joining the world clears `diedAt`.
+- [x] 6. (T) `Bond.entityType` never followed a conversion from `minecraft:horse` to a breed. Snapshots, offline snapshots and the roster preview now carry the live type.
+- [x] 7. (T) Summon left the horse on Stay, Wander or Return Home. `wake` sets Follow.
+- [x] 8. (S) Better Horses chest contents were sent in every roster sync. `BH_Chest` and `BH_CartChest` are now excluded from the preview.
+- [x] 9. (R, high) Logging out or stopping the server during a pet's death animation replaced the good death snapshot with one taken after the drops ran, losing Better Horses gear or duplicating a saddle. `flushLoadedSnapshots` now skips dying pets.
+- [x] 10. (R, high) With `dropLootOnDeath` off, a horse revived from the Better Horses menu came back without gear, and clearing `diedAt` let that bare horse overwrite the full snapshot. Its saddle, armor, gear, banner and chest are now restored from the death snapshot.
+- [x] 11. (R, low) A pet revived while its owner is offline kept its offline death record. It is now cleared.
+- [x] 12. (R, nit) Better Horses NBT keys moved from `EntityEvents` into `BetterHorsesCompat`.
+- [x] 13. (user report) A horse ran off right after auto-mounting. V is both the summon key and the Better Horses gear-up key, and key repeats from the summon hold shifted gears. Gear-up clicks are now discarded until the summon key is released, unless the press started while riding.
+
+## Checked
+- 15 of 15 scenario checks pass with the change. The same script against the previous code fails the follow, cart, tracker, revive and stale-copy checks, then stops on the broken state before reaching the loot and type checks.
+- The scenarios used a fake player and are not part of the repo.
+
+## Open
+- [ ] (R, low, accepted) If Kindred's respawn is rejected by the level, Better Horses has already dropped its own death record, so only Kindred can retry. `adoptRevived` must run first to pass the stale check.
+- [ ] (R, nit, accepted) A hitched horse, or one that dropped its gear, that died before updating to 1.5.0 can still duplicate those items once when revived. Not worth migration code.
+- [ ] (R, nit, accepted) If another mod revives a stripped horse while its owner is offline, its items are not restored. Better Horses cannot do this.
+- [ ] In-game check: with `dropLootOnDeath` off, kill a fully geared, hitched horse, revive it from the Better Horses menu, relog, then check its inventory and the parked cart.
+- [ ] In-game check with a real client: roster preview of breed horses, auto-mount, stagecoach storage across dismiss and summon, summon from an unloaded chunk.
+- [ ] Hitched horses do not walk to the player on a nearby summon, because Better Horses freezes them (accepted).
+- [ ] Reviving through the Better Horses menu bypasses Kindred's revival cooldown (accepted).
+- [ ] A disowned horse tamed by someone else can still be summoned by its former owner. Affects any mod that transfers ownership.
+- [x] (R, kept by choice) Holding V while riding the active bonded horse starts a dismiss hold, so holding it to gear up for a second (default) dismisses the horse and drops the rider. Existed before the gear-up fix. Found by reading the code.
+- [ ] (R, nit) Opening and closing a screen while still holding V after an auto-mount ends the gear-up guard early.
+- [ ] G opens both the Kindred roster and the Better Horses horse list by default.
+- [ ] In-game check: hold V through an auto-mount and confirm the horse stands still, then release and tap V to gear up.
+- [ ] 1-20-1 needs its own pass.
+
+Reviewer verdict after fixes: approved. Gear-up fix (13) reviewed separately: approved.

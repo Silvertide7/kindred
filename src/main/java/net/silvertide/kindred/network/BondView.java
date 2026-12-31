@@ -76,14 +76,14 @@ public record BondView(
      * (saddling, putting on armor, breeding, etc.) show up in the preview without
      * waiting for the entity to leave its chunk.
      */
-    public static BondView from(Bond bond, boolean isActive, boolean loaded, long cooldownRemainingMs, long revivalRemainingMs, CompoundTag nbtSnapshot) {
+    public static BondView from(Bond bond, ResourceLocation entityType, boolean isActive, boolean loaded, long cooldownRemainingMs, long revivalRemainingMs, CompoundTag nbtSnapshot) {
         UUID entityUUID = nbtSnapshot.hasUUID("UUID")
                 ? nbtSnapshot.getUUID("UUID")
                 : NO_UUID;
         return new BondView(
                 bond.bondId(),
                 entityUUID,
-                bond.entityType(),
+                entityType,
                 bond.displayName(),
                 bond.lastSeenDim().location(),
                 bond.lastSeenPos(),

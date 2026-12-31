@@ -1,6 +1,8 @@
 package net.silvertide.kindred.network;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -138,7 +140,7 @@ public final class ServerPacketHandler {
     }
 
     private static final List<String> PREVIEW_EXCLUDED_NBT_KEYS =
-            List.of("Items", "Brain", "Motion", "Passengers", "leash");
+            List.of("Items", "Brain", "Motion", "Passengers", "leash", "BH_Chest", "BH_CartChest");
 
     public static void onRenameBond(C2SRenameBond payload, IPayloadContext context) {
         context.enqueueWork(() -> {
@@ -224,8 +226,11 @@ public final class ServerPacketHandler {
                     CompoundTag nbt = (loaded
                             ? live.get().saveWithoutId(new CompoundTag())
                             : b.nbtSnapshot().copy());
+                    ResourceLocation entityType = live
+                            .map(entity -> BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))
+                            .orElse(b.entityType());
                     PREVIEW_EXCLUDED_NBT_KEYS.forEach(nbt::remove);
-                    return BondView.from(b, roster.isActive(b.bondId()), loaded, remaining, revivalRemaining, nbt);
+                    return BondView.from(b, entityType, roster.isActive(b.bondId()), loaded, remaining, revivalRemaining, nbt);
                 })
                 .toList();
         long globalRemaining = GlobalSummonCooldownTracker.get()

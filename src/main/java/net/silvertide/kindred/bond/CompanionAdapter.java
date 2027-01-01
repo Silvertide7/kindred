@@ -1,5 +1,6 @@
 package net.silvertide.kindred.bond;
 
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Entity;
 
 import java.util.Optional;
@@ -10,5 +11,25 @@ public interface CompanionAdapter {
 
     Optional<UUID> ownerOf(Entity entity);
 
-    void wake(Entity entity);
+    default void wake(Entity entity) {}
+
+    default boolean canWalkToOwner(Entity entity) {
+        return true;
+    }
+
+    default boolean isRideable(Entity entity) {
+        return false;
+    }
+
+    default void beforeRespawn(Entity entity) {}
+
+    default boolean isStaleCopy(Entity entity) {
+        return false;
+    }
+
+    default void beforeDeathSnapshot(Entity entity) {}
+
+    default void stripItemsFromDeathSnapshot(CompoundTag deathSnapshot) {}
+
+    default void restoreItemsFromDeathSnapshot(Entity revived, CompoundTag deathSnapshot) {}
 }

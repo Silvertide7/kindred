@@ -2,9 +2,11 @@ package net.silvertide.kindred.network;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.network.NetworkEvent;
 import net.silvertide.kindred.attachment.Bond;
 import net.silvertide.kindred.attachment.BondRoster;
@@ -133,7 +135,7 @@ public final class ServerPacketHandler {
     }
 
     private static final List<String> PREVIEW_EXCLUDED_NBT_KEYS =
-            List.of("Items", "Brain", "Motion", "Passengers", "Leash");
+            List.of("Items", "Brain", "Motion", "Passengers", "Leash", "BH_Chest", "BH_CartChest");
 
     public static void onRenameBond(C2SRenameBond payload, Supplier<NetworkEvent.Context> context) {
         ServerPlayer player = context.get().getSender();
@@ -215,8 +217,11 @@ public final class ServerPacketHandler {
                     CompoundTag nbt = (loaded
                             ? live.get().saveWithoutId(new CompoundTag())
                             : b.nbtSnapshot().copy());
+                    ResourceLocation entityType = live
+                            .map(entity -> EntityType.getKey(entity.getType()))
+                            .orElse(b.entityType());
                     PREVIEW_EXCLUDED_NBT_KEYS.forEach(nbt::remove);
-                    return BondView.from(b, roster.isActive(b.bondId()), loaded, remaining, revivalRemaining, nbt);
+                    return BondView.from(b, entityType, roster.isActive(b.bondId()), loaded, remaining, revivalRemaining, nbt);
                 })
                 .toList();
         long globalRemaining = GlobalSummonCooldownTracker.get()

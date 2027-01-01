@@ -1,4 +1,6 @@
-## 1.4.2
+## 1.5.0
 ---
-- Fix pets becoming impossible to dismiss or summon after being teleported along with you by another mod (for example, riding a horse home with a Homebound stone)
-- Fix a failed summon leaving behind an invisible "phantom" pet that dismiss would target instead of the real one
+- Added compatibility with Icy's Better Horses (2.5.1 or newer)
+- Added compatibility with Phantom Surfing (0.3.0 or newer): tamed phantoms can be bonded and auto-mounted
+- Fixed auto-mounting a pet pulling you to the pet instead of bringing it to you
+- Fixed a pet's saved items being lost or duplicated if you logged out while it was dying

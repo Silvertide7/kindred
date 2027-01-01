@@ -269,3 +269,36 @@ Ported the four main-branch audit fixes (water check, unforced `startRiding`, `m
 - Camel `isTamed()` is true; llamas are denylisted; pigs and striders need a saddle.
 - Networking, codec default, config sync and checkbox layout unchanged from the 1.4.0 audit and still correct.
 - Logging out while mounted saves the pet as the player's root vehicle with the same revision, so it isn't culled. Worth a manual test since auto-mount makes it common.
+
+# Better Horses and Phantom Surfing compatibility 1.5.0 (1-20-1)
+
+Port of main's 1.5.0 work (commits 371c78d and 1458659) to Forge 1.20.1. Built against Better Horses 2.5.1 (file 10690184), Icy's Lib 1.2.0 (file 10655085) and Phantom Surfing 0.3.0 (file 10610835). `./gradlew build` passes. Sources: scripted scenarios (T) and an independent reviewer (R). The reasoning behind each fix is in main's audit.
+
+## Ported
+- [x] 1. (T) Better Horses: Follow on summon, tracker sync, stale copies rejected, cart parked at death, items stripped or restored with the death snapshot, and the bond's entity type following conversions.
+- [x] 2. (T) Phantom Surfing: owner read from saved data, teleport instead of walk, auto-mount except in hook mode.
+- [x] 3. (T) Auto-mounting a pet the client can already see pulled the player to it.
+- [x] 4. (T) Logging out or stopping the server during a pet's death animation overwrote the good death snapshot.
+- [x] 5. (T) A pet revived by another mod stayed dead in the bond.
+- [x] 6. Better Horses' gear-up key ignores a held summon key until it is released.
+- [x] 7. Better Horses chest contents are left out of the roster sync.
+
+## Differences from main
+- Horse armor is saved as `ArmorItem`, not `body_armor_item`.
+- Better Horses' own `KindredReviveMixin` matches `KindredData.setBonded` here, so a respawned horse is adopted twice. Both calls agree on the new generation, so it is harmless. Kindred's own call stays so it does not depend on that mixin.
+- No minimum Forge version change: both mods accept any Forge 47.
+
+## Checked
+- 31 of 31 scripted checks pass on a throwaway game-test server with both mods loaded. The previous code fails 12 of the 19 it reached.
+- With only fix 3 removed, the client has a phantom and a horse 8 blocks off after auto-mounting. With it, 0.
+- The gear-up key fix is client-only and was checked by reading the code.
+
+## Open
+- [ ] In-game check: hold V through an auto-mount and confirm the horse stands still, then release and tap V to gear up.
+- [ ] In-game check: auto-mount a near phantom, a near horse, and a horse with a hitched cart.
+- [ ] In-game check: roster preview of breed horses and painted phantoms.
+- [ ] In-game check: with `dropLootOnDeath` off, kill a geared, hitched horse, revive it from the Better Horses menu, relog, then check its inventory and the parked cart.
+- [ ] (R, nit) `CLAUDE.md` does not mention the two new adapters, or that an adapter can make a pet rideable.
+- [ ] The accepted limitations in main's audit apply here too.
+
+Reviewer verdict: approved.

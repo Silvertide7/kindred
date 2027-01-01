@@ -46,8 +46,8 @@ public record Bond(
         return new Bond(bondId, entityType, nbtSnapshot, lastSeenDim, lastSeenPos, newRevision, displayName, bondedAt, lastSummonedAt, diedAt, dismissed, autoMount);
     }
 
-    public Bond withSnapshot(CompoundTag newNbt, ResourceKey<Level> newDim, Vec3 newPos) {
-        return new Bond(bondId, entityType, newNbt, newDim, newPos, revision, displayName, bondedAt, lastSummonedAt, diedAt, dismissed, autoMount);
+    public Bond withSnapshot(ResourceLocation newEntityType, CompoundTag newNbt, ResourceKey<Level> newDim, Vec3 newPos) {
+        return new Bond(bondId, newEntityType, newNbt, newDim, newPos, revision, displayName, bondedAt, lastSummonedAt, diedAt, dismissed, autoMount);
     }
 
     public Bond withDisplayName(Optional<String> newName) {

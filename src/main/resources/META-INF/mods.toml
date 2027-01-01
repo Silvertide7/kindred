@@ -44,3 +44,17 @@ description='''${mod_description}'''
     versionRange="[1.0.0,)"
     ordering="NONE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="icys_better_horses"
+    mandatory=false
+    versionRange="[2.5.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="phantomsurfing"
+    mandatory=false
+    versionRange="[0.3.0,)"
+    ordering="NONE"
+    side="BOTH"

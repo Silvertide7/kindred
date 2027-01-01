@@ -259,7 +259,7 @@ public final class BondService {
                 double distSq = old.distanceToSqr(player);
                 double walkRange = Config.WALK_RANGE.get();
 
-                if (!autoMount && distSq <= walkRange * walkRange && old instanceof Mob mob) {
+                if (!autoMount && distSq <= walkRange * walkRange && old instanceof Mob mob && CompanionAdapters.canWalkToOwner(mob)) {
                     CompanionAdapters.wake(old);
                     freshenForSummon(mob);
                     mob.getNavigation().moveTo(player.getX(), player.getY(), player.getZ(), Config.WALK_SPEED.get());
@@ -321,6 +321,11 @@ public final class BondService {
         return player.startRiding(pet);
     }
 
+    private static void recreateOnClientsAtCurrentPosition(ServerLevel level, Entity pet) {
+        level.getChunkSource().removeEntity(pet);
+        level.getChunkSource().addEntity(pet);
+    }
+
     private static Optional<Vec3> findSummonPosition(ServerLevel level, ServerPlayer player, EntityType<?> petType, boolean autoMount) {
         if (autoMount) return Optional.of(player.position());
         Optional<Vec3> found = BondSpawnLocator.findSpawnLocation(level, player, petType.getDimensions());
@@ -340,7 +345,10 @@ public final class BondService {
         old.stopRiding();
         old.setYRot(player.getYRot());
         old.teleportTo(spawnPos.x, spawnPos.y, spawnPos.z);
-        if (autoMount) mountPetOrPlaceNearby(player, old);
+        if (autoMount) {
+            recreateOnClientsAtCurrentPosition(level, old);
+            mountPetOrPlaceNearby(player, old);
+        }
 
         // This probably isn't necessary, but in the case that a chunk crashes while the tp is happening this will guarantee de-duping the entity.
         int newRevision = saved.incrementRevision(bondId);
@@ -411,7 +419,7 @@ public final class BondService {
         if (currentBond.isPresent()) {
             CompoundTag freshNbt = teleported.saveWithoutId(new CompoundTag());
             Bond updated = currentBond.get()
-                    .withSnapshot(freshNbt, targetLevel.dimension(), spawnPos)
+                    .withSnapshot(EntityType.getKey(teleported.getType()), freshNbt, targetLevel.dimension(), spawnPos)
                     .withRevision(newRevision)
                     .withLastSummonedAt(System.currentTimeMillis())
                     .withDiedAt(Optional.empty())
@@ -471,8 +479,10 @@ public final class BondService {
         int newRevision = saved.incrementRevision(bond.bondId());
         KindredData.setBonded(entity, new Bonded(bond.bondId(), player.getUUID(), newRevision));
 
+        CompanionAdapters.beforeRespawn(entity);
         if (!targetLevel.addFreshEntity(entity)) {
             BondEntityIndex.get().untrack(bond.bondId(), entity);
+            KindredData.setRoster(player, KindredData.getRoster(player).with(bond));
             Kindred.LOGGER.warn("[kindred] SPAWN_FAILED: addFreshEntity rejected {} at {} in {} (bond {} for {})",
                     bond.entityType(), spawnPos, targetLevel.dimension().location(),
                     bond.bondId(), player.getGameProfile().getName());

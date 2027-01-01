@@ -48,7 +48,7 @@ public final class Config {
     static { BUILDER.push("summoning"); }
 
     public static final ForgeConfigSpec.DoubleValue WALK_RANGE = BUILDER
-            .comment("If a summoned pet is within this distance (blocks) and in the same dimension, it walks instead of teleporting.")
+            .comment("If a summoned pet is within this distance (blocks) and in the same dimension, it walks instead of teleporting (if it can walk).")
             .defineInRange("walkRange", 30.0D, 0.0D, 256.0D);
 
     public static final ForgeConfigSpec.DoubleValue WALK_SPEED = BUILDER

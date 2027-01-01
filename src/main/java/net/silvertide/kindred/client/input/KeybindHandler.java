@@ -14,6 +14,7 @@ import net.silvertide.kindred.bond.HoldEligibility;
 import net.silvertide.kindred.bond.HoldManager;
 import net.silvertide.kindred.client.data.ClientRosterData;
 import net.silvertide.kindred.client.screen.RosterScreen;
+import net.silvertide.kindred.compat.BetterHorsesClientCompat;
 import net.silvertide.kindred.config.Config;
 import net.silvertide.kindred.network.BondView;
 import net.silvertide.kindred.network.packet.C2SCancelHold;
@@ -46,6 +47,19 @@ public final class KeybindHandler {
      *  to the current value each tick yields clean press/release edge detection.
      *  Single flag, no coordination with server state — the key IS the truth. */
     private static boolean wasKeyDownLastTick = false;
+    private static boolean wasSummonKeyPressedOnFoot = false;
+
+    @SubscribeEvent
+    public static void ignoreGearUpUntilSummonKeyReleased(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.START) return;
+        LocalPlayer localPlayer = Minecraft.getInstance().player;
+        if (localPlayer == null) return;
+
+        boolean isKeyDownNow = Keybinds.SUMMON_ACTIVE_PET.isDown();
+        if (!wasKeyDownLastTick && isKeyDownNow) wasSummonKeyPressedOnFoot = !localPlayer.isPassenger();
+        if (wasSummonKeyPressedOnFoot) BetterHorsesClientCompat.discardGearUpClicksSharingKeyWith(Keybinds.SUMMON_ACTIVE_PET);
+        if (!isKeyDownNow) wasSummonKeyPressedOnFoot = false;
+    }
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event) {

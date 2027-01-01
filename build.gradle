@@ -73,6 +73,12 @@ dependencies {
 
     implementation fg.deobf("curse.maven:petting-1083170:${petting_version}")
 
+    compileOnly fg.deobf("curse.maven:icys-better-horses-1527172:${icys_better_horses_version}")
+    runtimeOnly fg.deobf("curse.maven:icys-better-horses-1527172:${icys_better_horses_version}")
+    runtimeOnly fg.deobf("curse.maven:icys-lib-1756391:${icys_lib_version}")
+
+    runtimeOnly fg.deobf("curse.maven:phantom-surfing-1795316:${phantom_surfing_version}")
+
     compileOnly fg.deobf("curse.maven:familiarslib-1316458:${familiarslib_version}")
     compileOnly fg.deobf("curse.maven:irons-spells-n-spellbooks-855414:${iss_version}")
 }

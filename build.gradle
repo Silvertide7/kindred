@@ -134,6 +134,8 @@ dependencies {
     localRuntime "curse.maven:icys-better-horses-1527172:${icys_better_horses_version}"
     localRuntime "curse.maven:icys-lib-1756391:${icys_lib_version}"
 
+    localRuntime "curse.maven:phantom-surfing-1795316:${phantom_surfing_version}"
+
     compileOnly "curse.maven:jurassic-reborn-359537:${jurassic_reborn_version}"
     localRuntime "curse.maven:jurassic-reborn-359537:${jurassic_reborn_version}"
 
@@ -153,7 +155,7 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
     var replaceProperties = [
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
-            neo_version            : neo_version,
+            neo_version_range      : neo_version_range,
             loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,

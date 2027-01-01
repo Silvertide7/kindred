@@ -72,7 +72,7 @@ A full-featured pet bonding and summoning mod.  Call your pets from anywhere, ev
     # Optional field describing why the dependency is required or why it is incompatible
     # reason="..."
     # The version range of the dependency
-    versionRange="[${neo_version},)" #mandatory
+    versionRange="${neo_version_range}" #mandatory
     # An ordering relationship for the dependency.
     # BEFORE - This mod is loaded BEFORE the dependency
     # AFTER - This mod is loaded AFTER the dependency
@@ -120,5 +120,12 @@ A full-featured pet bonding and summoning mod.  Call your pets from anywhere, ev
     modId="icys_better_horses"
     type="optional"
     versionRange="[2.5.1,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="phantomsurfing"
+    type="optional"
+    versionRange="[0.3.0,)"
     ordering="NONE"
     side="BOTH"

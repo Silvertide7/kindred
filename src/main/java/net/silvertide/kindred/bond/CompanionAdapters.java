@@ -9,6 +9,7 @@ import net.silvertide.kindred.compat.BetterHorsesCompat;
 import net.silvertide.kindred.compat.FamiliarsLibCompat;
 import net.silvertide.kindred.compat.JurassicRebornCompat;
 import net.silvertide.kindred.compat.PettingCompat;
+import net.silvertide.kindred.compat.PhantomSurfingCompat;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +26,7 @@ public final class CompanionAdapters {
         if (ModList.get().isLoaded(PettingCompat.MODID)) adapters.add(new PettingCompat());
         if (ModList.get().isLoaded(FamiliarsLibCompat.MODID)) adapters.add(FamiliarsLibCompat.adapter());
         if (ModList.get().isLoaded(BetterHorsesCompat.MODID)) adapters.add(BetterHorsesCompat.adapter());
+        if (ModList.get().isLoaded(PhantomSurfingCompat.MODID)) adapters.add(new PhantomSurfingCompat());
         return List.copyOf(adapters);
     }
 
@@ -42,6 +44,14 @@ public final class CompanionAdapters {
     public static void wake(Entity entity) {
         entity.setShiftKeyDown(false);
         ADAPTERS.forEach(adapter -> adapter.wake(entity));
+    }
+
+    public static boolean canWalkToOwner(Entity entity) {
+        return ADAPTERS.stream().allMatch(adapter -> adapter.canWalkToOwner(entity));
+    }
+
+    public static boolean isRideable(Entity entity) {
+        return ADAPTERS.stream().anyMatch(adapter -> adapter.isRideable(entity));
     }
 
     public static void beforeRespawn(Entity entity) {

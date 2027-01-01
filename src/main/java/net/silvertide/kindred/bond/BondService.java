@@ -264,7 +264,7 @@ public final class BondService {
                 double distSq = old.distanceToSqr(player);
                 double walkRange = Config.WALK_RANGE.get();
 
-                if (!autoMount && distSq <= walkRange * walkRange && old instanceof Mob mob) {
+                if (!autoMount && distSq <= walkRange * walkRange && old instanceof Mob mob && CompanionAdapters.canWalkToOwner(mob)) {
                     CompanionAdapters.wake(old);
                     freshenForSummon(mob);
                     mob.getNavigation().moveTo(player.getX(), player.getY(), player.getZ(), Config.WALK_SPEED.get());
@@ -326,6 +326,11 @@ public final class BondService {
         return player.startRiding(pet);
     }
 
+    private static void recreateOnClientsAtCurrentPosition(ServerLevel level, Entity pet) {
+        level.getChunkSource().removeEntity(pet);
+        level.getChunkSource().addEntity(pet);
+    }
+
     private static Optional<Vec3> findSummonPosition(ServerLevel level, ServerPlayer player, EntityType<?> petType, boolean autoMount) {
         if (autoMount) return Optional.of(player.position());
         Optional<Vec3> found = BondSpawnLocator.findSpawnLocation(level, player, petType.getDimensions());
@@ -345,7 +350,10 @@ public final class BondService {
         old.stopRiding();
         old.setYRot(player.getYRot());
         old.teleportTo(spawnPos.x, spawnPos.y, spawnPos.z);
-        if (autoMount) mountPetOrPlaceNearby(player, old);
+        if (autoMount) {
+            recreateOnClientsAtCurrentPosition(level, old);
+            mountPetOrPlaceNearby(player, old);
+        }
 
         int newRevision = saved.incrementRevision(bondId);
         old.setData(ModAttachments.BONDED.get(), new Bonded(bondId, player.getUUID(), newRevision));

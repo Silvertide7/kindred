@@ -157,3 +157,29 @@ Built against Better Horses 2.5.1 (file 10690166) and Icy's Lib 1.2.0 (file 1065
 - [ ] 1-20-1 needs its own pass.
 
 Reviewer verdict after fixes: approved. Gear-up fix (13) reviewed separately: approved.
+
+# Phantom Surfing compatibility 1.5.0 (main)
+
+Built against Phantom Surfing 0.3.0 (file 10610795). `./gradlew build` passes. Its classes are package-private, so `PhantomSurfingCompat` reads the owner and hook mode from the entity's saved data and needs no compile dependency.
+
+## Fixed
+- [x] 1. Tamed phantoms had no owner Kindred could read, so bonding was refused.
+- [x] 2. A nearby summon reported success while the phantom stayed put, because it ignores navigation. Pets that cannot walk now teleport.
+- [x] 3. Auto-mount and its checkbox did not recognise phantoms. They do now, except in hook mode.
+- [x] 4. Phantom Surfing needs NeoForge 21.1.248. Development moved to it, and the new `neo_version_range` keeps the published minimum at 21.1.238. The reviewer confirmed the source still compiles against 21.1.238.
+- [x] 5. (R, nit) The `walkRange` config text said every pet in range walks.
+- [x] 6. (user report) Auto-mounting a loaded pet pulled the player to the pet. The pet was moved and mounted in the same tick, so the client took control of it before hearing its new position, ignored the move, and sent the old position back. Affected every rideable pet. `teleportSameDim` now recreates the pet on clients at its new position before mounting.
+- [x] 7. (R, important) The first version of fix 6 sent the position after mounting, which did nothing for a loaded pet beyond the client's tracking range. A packet replay leaves that client 60 blocks off with the first version and 0 with the current one. Near pets go from 8 blocks off to 0.
+
+## Checked
+- 17 of 17 scripted checks pass on a throwaway game-test server with both mods loaded: claim, refusal of wild and other players' phantoms, hook mode, nearby summon, auto-mount (loaded, from snapshot, on revive), dismiss while riding, owner, skin and size kept, death, a wolf still walking, and the client's view of a near and a far phantom and horse after auto-mount. They used a fake player and are not part of the repo.
+
+## Open
+- [x] (kept by choice) Dismissing a phantom in mid-air drops the rider.
+- [ ] A painted skin adds about 21 KB per phantom to each roster sync. Kept so the preview shows the right skin.
+- [ ] (R, nit) `CLAUDE.md` does not mention the Better Horses or Phantom Surfing adapters, or that an adapter can make a pet rideable.
+- [ ] In-game check with a real client: launch on NeoForge 21.1.248, roster preview and checkbox of a painted phantom, flying after an auto-mount.
+- [ ] In-game check: summon a near and a far phantom with auto-mount, and a horse with a hitched cart. Confirm the pet comes to the player.
+- [ ] (R, nit, accepted) On an auto-mount summon, clients that could see the pet may see it vanish for a frame as it moves.
+
+Reviewer verdict: approved. The auto-mount position fix (6, 7) was reviewed separately: changes requested on the first version, approved on the current one.

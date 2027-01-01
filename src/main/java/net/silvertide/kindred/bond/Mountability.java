@@ -9,7 +9,7 @@ public final class Mountability {
     private Mountability() {}
 
     public static boolean isMountable(Entity entity) {
-        return (entity instanceof PlayerRideable || entity instanceof Saddleable)
+        return (entity instanceof PlayerRideable || entity instanceof Saddleable || CompanionAdapters.isRideable(entity))
                 && !entity.getType().is(ModTags.AUTO_MOUNT_DENYLIST);
     }
 }

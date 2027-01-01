@@ -13,6 +13,14 @@ public interface CompanionAdapter {
 
     default void wake(Entity entity) {}
 
+    default boolean canWalkToOwner(Entity entity) {
+        return true;
+    }
+
+    default boolean isRideable(Entity entity) {
+        return false;
+    }
+
     default void beforeRespawn(Entity entity) {}
 
     default boolean isStaleCopy(Entity entity) {
